@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レンタルサロン運営・地域最安水準スペース - 合同会社クリエーション</title>
+<meta name="description" content="合同会社クリエーションは、レンタルサロンの企画・運営を通じて、独立前の施術者、フリーランス、個人サロン運営者が安心してお客さまを迎えられる場所を整えています。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Design tokens — 和モダン・上質
+   生成り（背景） / 墨（文字） / 朱（差し色）
+   ============================================================ */
+:root {
+  --kinari: #F3EEE5;        /* 生成り：基本の背景 */
+  --kinari-deep: #EAE3D6;   /* 一段沈んだ生成り：交互セクション */
+  --paper: #FAF7F1;         /* 和紙：表や情報面 */
+  --sumi: #22201C;          /* 墨：本文・見出し */
+  --sumi-soft: #2E2B26;     /* 墨の面 */
+  --usuzumi: #67605A;       /* 薄墨：補足文 */
+  --line: #D6CDBF;          /* 罫線 */
+  --line-strong: #B9AE9E;
+  --shu: #A3432C;           /* 朱：差し色（使いすぎない） */
+  --on-sumi: #EEE7DB;       /* 墨面の上の文字 */
+  --on-sumi-soft: #B8AFA2;
+
+  --mincho: "Shippori Mincho", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", serif;
+  --gothic: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --latin: "Cormorant Garamond", "Shippori Mincho", serif;
+
+  --wrap: 1200px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --section: clamp(88px, 11vw, 160px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--kinari);
+  color: var(--sumi);
+  font-family: var(--gothic);
+  font-size: 15px;
+  line-height: 2;
+  letter-spacing: .04em;
+  font-feature-settings: "palt" 0;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; }
+
+.wrap { width: 100%; max-width: calc(var(--wrap) + var(--gutter) * 2); margin: 0 auto; padding: 0 var(--gutter); }
+
+.skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--sumi); color: var(--on-sumi); padding: 8px 16px; }
+.skip:focus { left: 8px; top: 8px; }
+
+/* ---------- 共通パーツ ---------- */
+.eyebrow {
+  font-family: var(--latin);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: .32em;
+  line-height: 1;
+  color: var(--shu);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+
+.sec-head { display: grid; gap: 22px; margin-bottom: clamp(48px, 6vw, 80px); }
+.sec-head h2 {
+  font-family: var(--mincho);
+  font-weight: 500;
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.55;
+  letter-spacing: .08em;
+}
+.sec-head__lead { color: var(--usuzumi); max-width: 36em; }
+.ph { display: inline-block; }
+h1, h2, h3 { word-break: auto-phrase; text-wrap: balance; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 18px;
+  min-height: 54px; padding: 0 30px;
+  border: 1px solid var(--sumi);
+  background: var(--sumi); color: var(--kinari);
+  font-family: var(--gothic); font-size: 14px; font-weight: 500; letter-spacing: .14em;
+  text-decoration: none; cursor: pointer;
+  transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+}
+.btn::after { content: ""; width: 22px; height: 1px; background: currentColor; transition: width .3s ease; }
+.btn:hover { background: var(--shu); border-color: var(--shu); color: #fff; }
+.btn:hover::after { width: 34px; }
+.btn--ghost { background: transparent; color: var(--sumi); }
+.btn--ghost:hover { background: var(--sumi); border-color: var(--sumi); color: var(--kinari); }
+.btn--shu { background: var(--shu); border-color: var(--shu); color: #fff; }
+.btn--shu:hover { background: transparent; border-color: var(--on-sumi); color: var(--on-sumi); }
+
+.tlink {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 14px; letter-spacing: .1em; text-decoration: none;
+  padding: 6px 0; border-bottom: 1px solid var(--line-strong);
+  transition: border-color .3s ease, color .3s ease;
+}
+.tlink::after { content: "→"; font-family: var(--latin); font-size: 16px; line-height: 1; transition: transform .3s ease; }
+.tlink:hover { color: var(--shu); border-color: var(--shu); }
+.tlink:hover::after { transform: translateX(4px); }
+
+:focus-visible { outline: 2px solid var(--shu); outline-offset: 3px; }
+
+/* ---------- ヘッダー ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(243, 238, 229, .94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand img { width: 44px; height: 44px; mix-blend-mode: multiply; }
+.brand span { font-family: var(--latin); font-size: 21px; font-weight: 500; letter-spacing: .08em; }
+.gnav { display: flex; align-items: center; gap: clamp(20px, 2.4vw, 36px); }
+.gnav ul { display: flex; gap: clamp(18px, 2.2vw, 32px); }
+.gnav a { text-decoration: none; font-size: 13px; letter-spacing: .14em; position: relative; padding: 6px 0; }
+.gnav ul a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--shu); transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
+.gnav ul a:hover::after, .gnav ul a[aria-current="page"]::after { transform: scaleX(1); }
+.gnav .btn { min-height: 40px; padding: 0 20px; font-size: 13px; }
+.gnav .btn::after { display: none; }
+.menu-btn { display: none; background: none; border: 0; width: 44px; height: 44px; position: relative; cursor: pointer; }
+.menu-btn span { position: absolute; left: 10px; right: 10px; height: 1px; background: var(--sumi); transition: transform .3s ease, top .3s ease; }
+.menu-btn span:nth-child(1) { top: 18px; }
+.menu-btn span:nth-child(2) { top: 26px; }
+.menu-btn[aria-expanded="true"] span:nth-child(1) { top: 22px; transform: rotate(30deg); }
+.menu-btn[aria-expanded="true"] span:nth-child(2) { top: 22px; transform: rotate(-30deg); }
+
+/* ---------- ヒーロー ---------- */
+.hero { padding: clamp(40px, 6vw, 88px) 0 0; }
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: stretch;
+}
+.hero__photo { position: relative; min-height: 560px; }
+.hero__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero__text { display: flex; flex-direction: row-reverse; justify-content: space-between; gap: 40px; }
+.hero__vert { display: flex; flex-direction: row-reverse; gap: 22px; }
+.hero__vert .eyebrow { writing-mode: vertical-rl; letter-spacing: .4em; }
+.hero__vert .eyebrow::before { width: 1px; height: 36px; }
+.hero h1 {
+  writing-mode: vertical-rl;
+  font-family: var(--mincho);
+  font-weight: 500;
+  font-size: clamp(30px, 3.5vw, 50px);
+  line-height: 1.75;
+  letter-spacing: .16em;
+  white-space: nowrap;
+}
+.hero__body { align-self: flex-end; max-width: 330px; display: grid; gap: 32px; }
+.hero__lead { font-size: 15px; line-height: 2.15; }
+.hero__actions { display: grid; gap: 12px; }
+.hero__actions .btn { justify-content: space-between; }
+
+.features {
+  margin-top: clamp(48px, 6vw, 80px);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.features ul { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.features li {
+  flex: 1 1 auto; text-align: center;
+  font-family: var(--mincho); font-size: 15px; letter-spacing: .14em;
+  padding: 22px 12px; position: relative;
+}
+.features li + li::before { content: ""; position: absolute; left: 0; top: 50%; height: 18px; width: 1px; background: var(--line-strong); transform: translateY(-50%); }
+
+/* ---------- BUSINESS ---------- */
+.section { padding: var(--section) 0; }
+.section--deep { background: var(--kinari-deep); }
+.business__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(32px, 4vw, 64px); }
+.business__head { grid-column: 1 / span 6; }
+.business__head .sec-head { margin-bottom: 48px; }
+.business__photo { aspect-ratio: 4 / 3; overflow: hidden; }
+.business__photo img { width: 100%; height: 100%; object-fit: cover; }
+.business__body { grid-column: 8 / span 5; display: grid; gap: 28px; align-content: start; padding-top: 52px; }
+.business__body p { line-height: 2.2; }
+.points { margin-top: 20px; border-top: 1px solid var(--line-strong); }
+.points li {
+  display: grid; grid-template-columns: 44px 1fr; align-items: baseline;
+  padding: 22px 0; border-bottom: 1px solid var(--line);
+  font-family: var(--mincho); font-size: 17px; letter-spacing: .08em; line-height: 1.7;
+}
+.seal { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--shu); color: var(--shu); font-family: var(--mincho); font-size: 14px; line-height: 1; letter-spacing: 0; }
+.points li { align-items: center; }
+
+/* ---------- SALON ---------- */
+.salons__head { padding-top: var(--section); }
+.salon { padding: clamp(40px, 5vw, 72px) 0; }
+.salon__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.salon__photo { grid-column: 1 / span 7; aspect-ratio: 3 / 2; overflow: hidden; background: var(--kinari-deep); }
+.salon__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.salon:hover .salon__photo img { transform: scale(1.025); }
+.salon__text { grid-column: 9 / span 4; display: grid; gap: 20px; }
+.salon--rev .salon__photo { grid-column: 6 / span 7; order: 2; }
+.salon--rev .salon__text { grid-column: 1 / span 4; order: 1; }
+.salon__label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; color: var(--usuzumi); letter-spacing: .12em; line-height: 1.6; }
+.salon__type { font-family: var(--latin); font-size: 13px; letter-spacing: .26em; color: var(--shu); }
+.salon__label .salon__type::before { content: ""; display: inline-block; width: 1px; height: 12px; background: var(--line-strong); margin-right: 16px; vertical-align: -1px; }
+.salon h3 {
+  font-family: var(--mincho); font-weight: 500;
+  font-size: clamp(24px, 2.4vw, 32px); line-height: 1.5; letter-spacing: .08em;
+  padding-bottom: 18px; border-bottom: 1px solid var(--line-strong);
+}
+.salon__meta { font-family: var(--mincho); font-size: 15px; letter-spacing: .08em; }
+.salon__desc { color: var(--usuzumi); }
+.salon__actions { display: grid; gap: 18px; justify-items: start; margin-top: 8px; }
+.salon__links { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+
+.salon--dark { background: var(--sumi-soft); color: var(--on-sumi); margin: clamp(24px, 3vw, 40px) 0; padding: clamp(64px, 8vw, 112px) 0; }
+.salon--dark .salon__label, .salon--dark .salon__desc { color: var(--on-sumi-soft); }
+.salon--dark .salon__type { color: #D79A7F; }
+.salon--dark h3 { border-color: #5B554D; }
+.salon--dark .salon__label .salon__type::before { background: #5B554D; }
+.salon--dark .btn { background: var(--on-sumi); color: var(--sumi); border-color: var(--on-sumi); }
+.salon--dark .btn:hover { background: var(--shu); border-color: var(--shu); color: #fff; }
+.salon--dark .tlink { border-color: #6A645B; }
+.salon--dark .tlink:hover { color: #D79A7F; border-color: #D79A7F; }
+
+.salons__foot { padding: clamp(24px, 3vw, 40px) 0 var(--section); text-align: center; }
+
+/* ---------- COMPARE ---------- */
+.compare__table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--sumi); border-bottom: 1px solid var(--sumi); background: var(--paper); }
+.compare table { width: 100%; min-width: 820px; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.8; }
+.compare th, .compare td { padding: 20px 22px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.compare tr:last-child th, .compare tr:last-child td { border-bottom: 0; }
+.compare thead th { white-space: nowrap; font-family: var(--mincho); font-weight: 500; font-size: 17px; letter-spacing: .08em; border-bottom: 1px solid var(--line-strong); padding-top: 26px; padding-bottom: 22px; }
+.compare tbody th { font-weight: 500; font-size: 13px; letter-spacing: .12em; color: var(--usuzumi); white-space: nowrap; width: 128px; }
+.compare th:first-child { position: sticky; left: 0; background: var(--paper); z-index: 1; }
+.compare thead th:first-child { font-family: var(--gothic); font-size: 13px; color: var(--usuzumi); }
+.compare td + td, .compare th + td, .compare th + th { border-left: 1px solid var(--line); }
+.compare .price td { font-family: var(--mincho); font-size: 20px; letter-spacing: .04em; }
+.compare__foot { margin-top: 40px; }
+
+/* ---------- CALENDAR / ACCESS ---------- */
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line-strong); }
+.tab {
+  background: none; border: 0; cursor: pointer; text-align: left;
+  padding: 18px 4px 20px; position: relative; display: grid; gap: 6px;
+  color: var(--usuzumi); transition: color .3s ease;
+}
+.tab__name { font-family: var(--mincho); font-size: 17px; letter-spacing: .08em; line-height: 1.5; }
+.tab__type { font-family: var(--latin); font-size: 12px; letter-spacing: .28em; line-height: 1; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--shu); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+.tab:hover { color: var(--sumi); }
+.tab[aria-selected="true"] { color: var(--sumi); }
+.tab[aria-selected="true"]::after { transform: scaleX(1); }
+.tab[aria-selected="true"] .tab__type { color: var(--shu); }
+
+.access__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px); padding-top: clamp(40px, 5vw, 64px); }
+.access__info { grid-column: 1 / span 4; display: grid; gap: 28px; align-content: start; }
+.access__cal { grid-column: 5 / span 8; }
+.label { font-size: 12px; letter-spacing: .16em; color: var(--usuzumi); line-height: 1.6; }
+.access__name { font-family: var(--mincho); font-weight: 500; font-size: clamp(24px, 2.4vw, 30px); letter-spacing: .08em; line-height: 1.5; margin-top: 8px; }
+.access__meta { font-family: var(--mincho); margin-top: 4px; }
+.plans { border-top: 1px solid var(--line-strong); margin-top: 10px; }
+.plan { padding: 20px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.plan__name { font-size: 14px; letter-spacing: .06em; line-height: 1.7; }
+.plan__note { font-size: 12px; color: var(--usuzumi); letter-spacing: .08em; line-height: 1.6; }
+.plan__price { display: flex; align-items: baseline; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.plan__price b { font-family: var(--mincho); font-weight: 500; font-size: 32px; letter-spacing: .02em; line-height: 1; }
+.plan__price small { font-size: 12px; color: var(--usuzumi); letter-spacing: .06em; }
+.plans__empty { padding: 20px 0; color: var(--usuzumi); border-bottom: 1px solid var(--line); }
+
+.cal__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line-strong); }
+.cal__title { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.cal__title strong { font-family: var(--mincho); font-weight: 500; font-size: 18px; letter-spacing: .1em; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); }
+.seg button { background: none; border: 0; cursor: pointer; padding: 6px 18px; font-size: 13px; letter-spacing: .14em; color: var(--usuzumi); }
+.seg button[aria-pressed="true"] { background: var(--sumi); color: var(--kinari); }
+.cal__frame { background: var(--paper); border-bottom: 1px solid var(--line); }
+.cal__frame iframe { display: block; width: 100%; height: 600px; border: 0; }
+.cal__url { margin-top: 24px; display: grid; gap: 12px; }
+.cal__url-row { display: flex; gap: 0; }
+.cal__url input {
+  flex: 1; min-width: 0; height: 48px; padding: 0 16px;
+  border: 1px solid var(--line-strong); border-right: 0; background: var(--paper);
+  font: 13px/1 var(--gothic); color: var(--usuzumi); letter-spacing: .02em;
+}
+.cal__url .btn { min-height: 48px; padding: 0 20px; font-size: 13px; }
+.cal__url .btn::after { display: none; }
+.cal__url-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.cal__note { font-size: 12px; color: var(--usuzumi); line-height: 1.8; letter-spacing: .06em; }
+
+.map { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px); margin-top: clamp(56px, 7vw, 96px); padding-top: clamp(40px, 5vw, 56px); border-top: 1px solid var(--line-strong); }
+.map__info { grid-column: 1 / span 4; display: grid; gap: 14px; align-content: start; }
+.map__info h3 { font-family: var(--mincho); font-weight: 500; font-size: 22px; letter-spacing: .08em; line-height: 1.6; }
+.map__frame { grid-column: 5 / span 8; aspect-ratio: 16 / 9; background: var(--kinari-deep); }
+.map__frame iframe { width: 100%; height: 100%; border: 0; filter: grayscale(.85) sepia(.12) contrast(.95); display: block; }
+.map__empty { grid-column: 5 / span 8; display: grid; place-items: center; min-height: 240px; background: var(--kinari-deep); color: var(--usuzumi); padding: 32px; text-align: center; }
+
+/* ---------- STRENGTH ---------- */
+.strength__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-strong); }
+.strength__item { padding: 40px clamp(20px, 3vw, 44px) 8px; display: grid; gap: 18px; align-content: start; }
+.strength__item:first-child { padding-left: 0; }
+.strength__item:last-child { padding-right: 0; }
+.strength__item + .strength__item { border-left: 1px solid var(--line); }
+.strength__num { width: 34px; height: 34px; font-size: 17px; }
+.strength__item h3 { font-family: var(--mincho); font-weight: 500; font-size: 21px; letter-spacing: .08em; line-height: 1.6; }
+.strength__item p { color: var(--usuzumi); }
+
+/* ---------- FEEDBACK ---------- */
+.voice__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 80px); }
+.voice { padding: 36px 0 40px; border-top: 1px solid var(--line-strong); display: grid; gap: 14px; align-content: start; }
+.voice__tag { font-family: var(--latin); font-size: 13px; letter-spacing: .28em; color: var(--shu); line-height: 1; }
+.voice h3 { font-family: var(--mincho); font-weight: 500; font-size: 21px; letter-spacing: .08em; line-height: 1.6; }
+.voice p { color: var(--usuzumi); }
+.voice__foot { margin-top: 32px; }
+
+/* ---------- CONTACT ---------- */
+.contact { background: var(--sumi); color: var(--on-sumi); padding: var(--section) 0; }
+.contact__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(32px, 4vw, 64px); align-items: end; }
+.contact .sec-head { grid-column: 1 / span 7; margin: 0; }
+.contact .eyebrow { color: #D79A7F; }
+.contact__body { grid-column: 9 / span 4; display: grid; gap: 32px; justify-items: start; }
+.contact__body p { color: var(--on-sumi-soft); line-height: 2.2; }
+
+/* ---------- フッター ---------- */
+.site-footer { background: var(--sumi); color: var(--on-sumi-soft); border-top: 1px solid #3A362F; }
+.site-footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; padding-top: 40px; padding-bottom: 40px; }
+.site-footer .brand span { color: var(--on-sumi); }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.site-footer a { text-decoration: none; font-size: 13px; letter-spacing: .12em; }
+.site-footer a:hover { color: var(--on-sumi); }
+.site-footer small { font-family: var(--latin); font-size: 14px; letter-spacing: .12em; }
+
+/* ============================================================
+   レスポンシブ
+   ============================================================ */
+@media (max-width: 1024px) {
+  .salon__text { grid-column: 8 / span 5; }
+  .salon--rev .salon__text { grid-column: 1 / span 5; }
+  .access__info, .map__info { grid-column: 1 / -1; }
+  .access__cal, .map__frame, .map__empty { grid-column: 1 / -1; }
+  .access__info { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+}
+
+@media (max-width: 860px) {
+  .menu-btn { display: block; }
+  .gnav {
+    position: fixed; inset: 76px 0 auto 0; z-index: 49;
+    background: var(--kinari); border-bottom: 1px solid var(--line);
+    flex-direction: column; align-items: stretch; gap: 0;
+    padding: 8px var(--gutter) 28px;
+    visibility: hidden; opacity: 0; transform: translateY(-8px);
+    transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s;
+  }
+  .gnav.is-open { visibility: visible; opacity: 1; transform: none; transition: opacity .3s ease, transform .3s ease; }
+  .gnav ul { flex-direction: column; gap: 0; }
+  .gnav ul a { display: block; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .gnav ul a::after { display: none; }
+  .gnav .btn { margin-top: 20px; min-height: 52px; }
+
+  .hero__grid { grid-template-columns: minmax(0, 1fr) auto; gap: 20px; }
+  .hero__photo { min-height: 0; }
+  .hero__text { display: contents; }
+  .hero__vert { grid-column: 2; grid-row: 1; gap: 12px; }
+  .hero__body { grid-column: 1 / -1; max-width: none; margin-top: 16px; }
+  .hero__actions { grid-template-columns: 1fr 1fr; }
+  .hero__actions .btn { padding: 0 16px; gap: 10px; justify-content: center; }
+  .hero__actions .btn::after { width: 14px; }
+  .features ul { justify-content: flex-start; }
+  .features li { flex: 0 0 50%; text-align: left; padding: 14px 0 14px 18px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .features li:nth-last-child(-n+1) { border-bottom: 0; }
+  .features li::before { display: none; }
+  .features li:nth-child(odd) { padding-left: 0; }
+  .features li:nth-child(even) { border-left: 1px solid var(--line); }
+  .features { border-bottom: 1px solid var(--line); }
+
+  .business__head, .business__body { grid-column: 1 / -1; }
+  .business__body { padding-top: 0; }
+
+  .salon__photo, .salon__text,
+  .salon--rev .salon__photo, .salon--rev .salon__text { grid-column: 1 / -1; order: 0; }
+
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tab { padding: 16px 4px; border-bottom: 1px solid var(--line); }
+  .tab:nth-child(odd) { padding-right: 12px; }
+  .tab:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
+  .tab::after { bottom: -1px; }
+
+  .strength__grid { grid-template-columns: 1fr; }
+  .strength__item, .strength__item:first-child, .strength__item:last-child { padding: 32px 0; }
+  .strength__item + .strength__item { border-left: 0; border-top: 1px solid var(--line); }
+
+  .voice__grid { grid-template-columns: 1fr; }
+
+  .contact .sec-head, .contact__body { grid-column: 1 / -1; }
+}
+
+@media (max-width: 560px) {
+  body { font-size: 14px; }
+  .site-header .wrap { height: 64px; }
+  .gnav { inset: 64px 0 auto 0; }
+  .brand img { width: 38px; height: 38px; }
+  .brand span { font-size: 19px; }
+  .hero h1 { font-size: 27px; letter-spacing: .12em; }
+  .hero__actions { grid-template-columns: 1fr; }
+  .access__info { grid-template-columns: 1fr; }
+  .cal__frame iframe { height: 520px; }
+  .cal__bar { flex-wrap: wrap; }
+  .tab__name { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">コンテンツへスキップ</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="https://creation.rent/" aria-label="Creation LLC ホーム">
+      <img src="https://creation.rent/wp-content/uploads/2026/06/logo-3.jpg" alt="" width="44" height="44">
+      <span>Creation LLC</span>
+    </a>
+    <button class="menu-btn" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="gnav"><span></span><span></span></button>
+    <nav class="gnav" id="gnav" aria-label="グローバルナビゲーション">
+      <ul>
+        <li><a href="https://creation.rent/" aria-current="page">ホーム</a></li>
+        <li><a href="#salon-compare">比較する</a></li>
+        <li><a href="https://creation.rent/news/">News</a></li>
+        <li><a href="https://creation.rent/philosophy/">理念</a></li>
+        <li><a href="https://creation.rent/company/">会社概要</a></li>
+        <li><a href="https://creation.rent/contact/">お問い合わせ</a></li>
+      </ul>
+      <a class="btn btn--ghost" href="https://lin.ee/I7d4h77">LINE登録</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ヒーロー -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__grid">
+        <figure class="hero__photo">
+          <img src="https://creation.rent/wp-content/uploads/2026/06/top-hero-ikebukuro-hero-3.webp" alt="合同会社クリエーションが運営するレンタルサロン" width="1800" height="1200" fetchpriority="high">
+        </figure>
+        <div class="hero__text">
+          <div class="hero__vert">
+            <p class="eyebrow">CREATION LLC</p>
+            <h1>施術者の挑戦を、<br>空間づくりで支える。</h1>
+          </div>
+          <div class="hero__body">
+            <p class="hero__lead">合同会社クリエーションは、レンタルサロンの企画・運営を通じて、独立前の施術者、フリーランス、個人サロン運営者が安心してお客さまを迎えられる場所を整えています。</p>
+            <div class="hero__actions">
+              <a class="btn" href="#space-access">空き状況・予約を見る</a>
+              <a class="btn btn--ghost" href="https://lin.ee/I7d4h77">LINE登録</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="features">
+        <ul>
+          <li>駅近</li>
+          <li>完全個室</li>
+          <li>備品無料</li>
+          <li>退出準備15分無料</li>
+          <li>エレベータ付き</li>
+          <li>タオルケット無料</li>
+          <li>WIFI無料</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUSINESS -->
+  <section class="section" id="business">
+    <div class="wrap business__grid">
+      <div class="business__head">
+        <div class="sec-head">
+          <p class="eyebrow">BUSINESS</p>
+          <h2><span class="ph">スペース貸出に特化し、</span><span class="ph">利用者様へ</span><span class="ph">最大限還元する運営。</span></h2>
+        </div>
+        <figure class="business__photo">
+          <img src="https://creation.rent/wp-content/uploads/2024/04/V2A0018-scaled.jpg" alt="" width="2560" height="1707" loading="lazy">
+        </figure>
+      </div>
+      <div class="business__body">
+        <p>弊社はスペースを貸し出すことに特化し、余計なコストを抑えながら、使いやすい料金・設備・予約導線として利用者様へ最大限還元することを大切にしています。</p>
+        <p>東池袋、赤羽、LINE会員限定ホテル仕様サロンに加え、2026年6月には川崎店をオープンしました。利用者様の声をもとに、店舗ごとの使いやすさと価格のバランスを磨き続けています。</p>
+        <ol class="points">
+          <li><span class="seal">一</span>利用者様へ還元する料金設計</li>
+          <li><span class="seal">二</span>地域・用途に合わせたSpace展開</li>
+          <li><span class="seal">三</span>UPNOW・LINEを活用した予約導線</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SALON -->
+  <section class="section--deep" id="salon">
+    <div class="wrap salons__head">
+      <div class="sec-head" style="margin-bottom:clamp(16px,2vw,24px)">
+        <p class="eyebrow">SALON</p>
+        <h2>運営サロン</h2>
+      </div>
+    </div>
+
+    <article class="salon">
+      <div class="wrap salon__grid">
+        <figure class="salon__photo"><img src="https://creation.rent/wp-content/uploads/2026/06/ikebukuro-card-3.webp" alt="Rainbow 東池袋店" width="1200" height="800" loading="lazy"></figure>
+        <div class="salon__text">
+          <p class="salon__label"><span>東池袋 / 池袋</span><span class="salon__type">STANDARD SPACE</span></p>
+          <h3>Rainbow 東池袋店</h3>
+          <p class="salon__meta">池袋駅より徒歩7分 / 15㎡</p>
+          <p class="salon__desc">地域最安水準で、コンパクトに使いやすい完全個室サロン。</p>
+          <div class="salon__actions">
+            <a class="btn" href="https://upnow.jp/RentalSpaceRainbow/%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB%E3%82%B5%E3%83%AD%E3%83%B3rainbow-%E6%9D%B1%E6%B1%A0%E8%A2%8B%E5%BA%97">東池袋店を予約する</a>
+            <div class="salon__links">
+              <a class="tlink" href="https://creation.rent/ikebukuro/">東池袋店の詳細を見る</a>
+              <a class="tlink" href="#space-access" data-show-salon="0">カレンダー確認</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="salon salon--rev">
+      <div class="wrap salon__grid">
+        <figure class="salon__photo"><img src="https://creation.rent/wp-content/uploads/2026/06/akabane-card-3.webp" alt="Rainbow 赤羽店" width="1000" height="561" loading="lazy"></figure>
+        <div class="salon__text">
+          <p class="salon__label"><span>赤羽</span><span class="salon__type">LARGE SPACE</span></p>
+          <h3>Rainbow 赤羽店</h3>
+          <p class="salon__meta">赤羽駅より徒歩5分 / 40㎡</p>
+          <p class="salon__desc">待合室と施術室を分けて使える、ゆとりある大型サロン。</p>
+          <div class="salon__actions">
+            <a class="btn" href="https://upnow.jp/RentalSpaceRainbow/%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB%E3%82%B5%E3%83%AD%E3%83%B3rainbow%E8%B5%A4%E7%BE%BD%E5%BA%97">赤羽店を予約する</a>
+            <div class="salon__links">
+              <a class="tlink" href="https://creation.rent/akabane/">赤羽店の詳細を見る</a>
+              <a class="tlink" href="#space-access" data-show-salon="1">カレンダー確認</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="salon salon--dark">
+      <div class="wrap salon__grid">
+        <figure class="salon__photo"><img src="https://creation.rent/wp-content/uploads/2026/06/E4BC9AE593A1E99990E5AE9AE3839BE38386E383ABE4BB95E6A798E382B5E383ADE383B3-3.jpg" alt="LINE会員限定ホテル仕様サロン" width="1024" height="576" loading="lazy"></figure>
+        <div class="salon__text">
+          <p class="salon__label"><span>新宿駅のレンタルサロン</span><span class="salon__type">LINE会員限定</span></p>
+          <h3><span class="ph">LINE会員限定</span><span class="ph">ホテル仕様サロン</span></h3>
+          <p class="salon__meta">乗降客数100万人以上の好立地 / 22㎡</p>
+          <p class="salon__desc">新宿駅エリアで利用できる、LINE登録済み会員限定の完全個室レンタルサロンです。</p>
+          <div class="salon__actions">
+            <a class="btn" href="https://lin.ee/I7d4h77">LINE登録して予約</a>
+            <div class="salon__links">
+              <a class="tlink" href="https://creation.rent/shinjuku">新宿店の詳細を見る</a>
+              <a class="tlink" href="#space-access" data-show-salon="2">カレンダー確認</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="salon salon--rev">
+      <div class="wrap salon__grid">
+        <figure class="salon__photo"><img src="https://creation.rent/wp-content/uploads/2026/08/kawasaki-treatment-bed.webp" alt="レンタルサロンRainbow 川崎店の施術ベッド" width="1536" height="1024" loading="lazy"></figure>
+        <div class="salon__text">
+          <p class="salon__label"><span>川崎</span><span class="salon__type">STANDARD SPACE</span></p>
+          <h3>Rainbow 川崎店</h3>
+          <p class="salon__meta">川崎駅徒歩6分 / 20㎡ / 1時間990円〜</p>
+          <p class="salon__desc">2026年6月15日オープン！折り畳みベッドを備え、コンパクトながら施術しやすい設備構成です。</p>
+          <div class="salon__actions">
+            <a class="btn" href="https://upnow.jp/RentalSpaceRainbow/%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB%E3%82%B5%E3%83%AD%E3%83%B3rainbow-%E5%B7%9D%E5%B4%8E%E5%BA%97-standard-space">川崎店を予約する</a>
+            <div class="salon__links">
+              <a class="tlink" href="https://creation.rent/kawasaki">川崎店の詳細を見る</a>
+              <a class="tlink" href="#space-access" data-show-salon="3">カレンダー確認</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="wrap salons__foot">
+      <a class="btn btn--ghost" href="#salon-compare">店舗を比較する</a>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section class="section compare" id="salon-compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">COMPARE</p>
+        <h2>店舗を比較する</h2>
+        <p class="sec-head__lead">広さや立地、設備の違いを見比べて、用途に合うスペースを選べます。</p>
+      </div>
+      <div class="compare__table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">比較項目</th><th scope="col">東池袋店</th><th scope="col">LINE会員限定サロン</th><th scope="col">赤羽店</th><th scope="col">川崎店</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Space</th><td>Standard Space</td><td>luxury Space</td><td>Large space</td><td>Standard Space</td></tr>
+            <tr><th scope="row">エレベーター</th><td>あり</td><td>あり</td><td>あり</td><td>あり</td></tr>
+            <tr><th scope="row">駅から</th><td>徒歩7分</td><td>徒歩5分（日本最大規模のターミナル駅）</td><td>徒歩5分</td><td>徒歩6分</td></tr>
+            <tr><th scope="row">広さ</th><td>15㎡</td><td>22㎡</td><td>40㎡</td><td>20㎡</td></tr>
+            <tr class="price"><th scope="row">料金（1時間）</th><td>990円</td><td>要確認</td><td>1,073円</td><td>990円</td></tr>
+            <tr><th scope="row">特徴</th><td>地域最安料金・コンパクトで使いやすい</td><td>新宿駅エリア・ホテル仕様・LINE会員のみ予約可能</td><td>最大の広さ・「待合室＋施術室」完備</td><td>地域最安料金・コンパクトで使いやすい・防音</td></tr>
+            <tr><th scope="row">トイレ</th><td>同フロア共有部（男女別）</td><td>室内あり</td><td>室内あり</td><td>室内あり</td></tr>
+            <tr><th scope="row">ベッド</th><td>電動昇降</td><td>手動昇降</td><td>電動昇降</td><td>折り畳みベッド</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="compare__foot">
+        <a class="btn btn--ghost" href="#space-access">予約状況・アクセスを見る</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDAR / ACCESS -->
+  <section class="section section--deep" id="space-access">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">CALENDAR / ACCESS</p>
+        <h2>予約状況・アクセス</h2>
+        <p class="sec-head__lead">予約カレンダーを大きく確認しながら、Google Mapでアクセスもチェックできます。</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="店舗を選ぶ">
+        <button class="tab" role="tab" type="button" data-i="0" aria-selected="true"><span class="tab__name">東池袋店</span><span class="tab__type">STANDARD</span></button>
+        <button class="tab" role="tab" type="button" data-i="1" aria-selected="false"><span class="tab__name">赤羽店</span><span class="tab__type">LARGE</span></button>
+        <button class="tab" role="tab" type="button" data-i="2" aria-selected="false"><span class="tab__name">LINE会員限定サロン</span><span class="tab__type">LUXURY</span></button>
+        <button class="tab" role="tab" type="button" data-i="3" aria-selected="false"><span class="tab__name">川崎店</span><span class="tab__type">STANDARD</span></button>
+      </div>
+
+      <div class="access__grid" role="tabpanel">
+        <div class="access__info">
+          <div>
+            <p class="label">選択中のスペース</p>
+            <p class="access__name" data-bind="name">Rainbow 東池袋店</p>
+            <p class="access__meta" data-bind="access">池袋駅より徒歩7分 / 15㎡</p>
+          </div>
+          <div>
+            <a class="btn" data-bind="reserve" href="#">東池袋店を予約</a>
+          </div>
+          <div style="grid-column:1/-1">
+            <p class="label">料金（UPNOW掲載）</p>
+            <div class="plans" data-bind="plans"></div>
+          </div>
+        </div>
+
+        <div class="access__cal">
+          <div class="cal__bar">
+            <div class="cal__title"><span class="label">予約状況</span><strong>選択店舗のカレンダー</strong></div>
+            <div class="seg" role="group" aria-label="表示切替">
+              <button type="button" data-mode="WEEK" aria-pressed="true">週</button>
+              <button type="button" data-mode="MONTH" aria-pressed="false">月</button>
+            </div>
+          </div>
+          <div class="cal__frame"><iframe data-bind="calendar" title="予約カレンダー" loading="lazy"></iframe></div>
+          <div class="cal__url">
+            <label class="label" for="cal-url" data-bind="urlLabel">東池袋店のカレンダーURL</label>
+            <div class="cal__url-row">
+              <input id="cal-url" type="text" readonly data-bind="url">
+              <button class="btn" type="button" data-copy>URLをコピー</button>
+            </div>
+            <div class="cal__url-actions">
+              <a class="tlink" data-bind="open" href="#" target="_blank" rel="noopener">カレンダーを開く</a>
+              <p class="cal__note">このURLをコピーして、お客様への空き状況のご案内にご利用ください。選択した店舗のみ表示されます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="map">
+        <div class="map__info">
+          <p class="label">アクセス</p>
+          <p class="access__meta" data-bind="access2">池袋駅より徒歩7分 / 15㎡</p>
+          <h3 data-bind="name2">Rainbow 東池袋店</h3>
+          <p data-bind="address">〒170-0013 東京都豊島区東池袋2丁目62-8</p>
+        </div>
+        <div class="map__frame" data-bind="mapWrap"><iframe data-bind="map" title="地図" loading="lazy"></iframe></div>
+        <div class="map__empty" data-bind="mapEmpty" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRENGTH -->
+  <section class="section" id="strength">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">STRENGTH</p>
+        <h2>選ばれる理由</h2>
+      </div>
+      <div class="strength__grid">
+        <div class="strength__item">
+          <p class="seal strength__num">一</p>
+          <h3>利益を残しやすい料金設計</h3>
+          <p>地域最安水準や会員限定スペースなど、利用目的に合わせて選びやすい価格帯を整えています。</p>
+        </div>
+        <div class="strength__item">
+          <p class="seal strength__num">二</p>
+          <h3>清潔で見栄えする空間</h3>
+          <p>お客さまを迎える施術者の目線で、写真で伝わる内装と実用性を両立しています。</p>
+        </div>
+        <div class="strength__item">
+          <p class="seal strength__num">三</p>
+          <h3>予約しやすい導線</h3>
+          <p>通常予約はUPNOW、会員限定サロンはLINE登録から案内。迷わず予約に進める導線を用意しています。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER FEEDBACK -->
+  <section class="section section--deep" id="feedback">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">CUSTOMER FEEDBACK</p>
+        <h2>お客様からの評価</h2>
+        <p class="sec-head__lead">公開済みのお知らせや外部予約サイトでの認定情報をもとに、Rainbowが選ばれているポイントをまとめました。</p>
+      </div>
+      <div class="voice__grid">
+        <div class="voice">
+          <p class="voice__tag">USER VOICE</p>
+          <h3>きれいで使いやすいと好評</h3>
+          <p>清潔感と使いやすさを評価いただき、施術者の方が安心してお客様を迎えられる空間づくりを続けています。</p>
+        </div>
+        <div class="voice">
+          <p class="voice__tag">GOLD SPACE</p>
+          <h3>ゴールドスペース認定</h3>
+          <p>インスタベースにおいて顧客満足度が高く、質の高い施設を提供するスペースとして「ゴールドスペース」に認定されています。</p>
+        </div>
+        <div class="voice">
+          <p class="voice__tag">TOP HOST</p>
+          <h3>トップホスト認定</h3>
+          <p>Rainbowは、スペースマーケットにおいてゲスト満足度や返信率などの基準を満たし、「トップホスト」として認定されています。</p>
+        </div>
+        <div class="voice">
+          <p class="voice__tag">REQUEST</p>
+          <h3>ご要望を反映した店舗展開</h3>
+          <p>利用者様の声をもとに、LINE会員限定ホテル仕様サロンや川崎店など、用途に合わせたスペース展開を進めています。</p>
+        </div>
+      </div>
+      <div class="voice__foot">
+        <a class="tlink" href="https://creation.rent/news/">認定・お知らせを見る</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="wrap contact__grid">
+      <div class="sec-head">
+        <p class="eyebrow">CONTACT</p>
+        <h2><span class="ph">無料見学予約・</span><span class="ph">お問い合わせ</span></h2>
+      </div>
+      <div class="contact__body">
+        <p>レンタルサロンの無料見学予約、利用相談、会員限定サロンのご案内はLINEより受け付けています。</p>
+        <a class="btn btn--shu" href="https://creation.rent/contact/">無料見学予約をする</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand" href="https://creation.rent/">
+      <span>Creation LLC</span>
+    </a>
+    <nav aria-label="フッターナビゲーション">
+      <ul>
+        <li><a href="https://creation.rent/">ホーム</a></li>
+        <li><a href="#salon-compare">比較する</a></li>
+        <li><a href="https://creation.rent/news/">News</a></li>
+        <li><a href="https://creation.rent/philosophy/">理念</a></li>
+        <li><a href="https://creation.rent/company/">会社概要</a></li>
+        <li><a href="https://creation.rent/contact/">お問い合わせ</a></li>
+      </ul>
+    </nav>
+    <small>© Creation LLC</small>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* ---- メニュー（スマートフォン） ---- */
+  var menuBtn = document.querySelector('.menu-btn');
+  var gnav = document.getElementById('gnav');
+  menuBtn.addEventListener('click', function () {
+    var open = menuBtn.getAttribute('aria-expanded') === 'true';
+    menuBtn.setAttribute('aria-expanded', String(!open));
+    gnav.classList.toggle('is-open', !open);
+  });
+  gnav.addEventListener('click', function (e) {
+    if (e.target.closest('a')) { menuBtn.setAttribute('aria-expanded', 'false'); gnav.classList.remove('is-open'); }
+  });
+
+  /* ---- 予約状況・アクセス ----
+     ※ 料金は現行サイトの表示（UPNOW掲載）を写したものです。WordPressに組み込む際は既存の取得処理につないでください。 */
+  var CAL = 'https://calendar.google.com/calendar/embed?height=600&wkst=2&ctz=Asia%2FTokyo&bgcolor=%23faf7f1&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0&showTz=0';
+  var salons = [
+    {
+      short: '東池袋店', name: 'Rainbow 東池袋店', access: '池袋駅より徒歩7分 / 15㎡',
+      reserve: 'https://upnow.jp/RentalSpaceRainbow/%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB%E3%82%B5%E3%83%AD%E3%83%B3rainbow-%E6%9D%B1%E6%B1%A0%E8%A2%8B%E5%BA%97', reserveLabel: '東池袋店を予約',
+      src: 'Y19jN2RkNTExNGJmMDIzZGE1ZmI2ZTUzYTVlOWNmNTRjNWJmNDc1Y2VjN2E2ODE4ZTFjYzFiMjA3ZjE2YmFlNWFmQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20', color: '%2325766d',
+      map: 'https://www.google.com/maps?q=170-0013%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E6%9D%B1%E6%B1%A0%E8%A2%8B2%E4%B8%81%E7%9B%AE62-8&hl=ja&z=17&output=embed',
+      address: '〒170-0013 東京都豊島区東池袋2丁目62-8',
+      plans: [{ name: '【基本プラン】0時～24時', note: '1時間から / 今すぐ予約', price: '990', unit: '円（税込） ~ / 時間' }]
+    },
+    {
+      short: '赤羽店', name: 'Rainbow 赤羽店', access: '赤羽駅より徒歩5分 / 40㎡',
+      reserve: 'https://upnow.jp/RentalSpaceRainbow/%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB%E3%82%B5%E3%83%AD%E3%83%B3rainbow%E8%B5%A4%E7%BE%BD%E5%BA%97', reserveLabel: '赤羽店を予約',
+      src: 'Y18xY2I3MjcxZjE1OTM5M2QyODBkNGZiZTY5NjcwMDkwMmQzOGYyMTk3M2ZhZGI0Y2FkMTU2ZmMyOTRhNDBhMjM4QGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20', color: '%23b66d68',
+      map: 'https://www.google.com/maps?q=115-0045%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8C%97%E5%8C%BA%E8%B5%A4%E7%BE%BD2%E4%B8%81%E7%9B%AE45-8&hl=ja&z=17&output=embed',
+      address: '〒115-0045 東京都北区赤羽2丁目45-8',
+      plans: [
+        { name: '【基本プラン】5時～24時', note: '1時間から / 今すぐ予約', price: '1,126', unit: '円（税込） ~ / 時間' },
+        { name: '【1日貸切プラン】一番お得！', note: '今すぐ予約', price: '12,100', unit: '円（税込） ~ / 日' }
+      ]
+    },
+    {
+      short: 'LINE会員限定サロン', name: 'LINE会員限定サロン', access: '乗降客数100万人以上の好立地 / 22㎡',
+      reserve: 'https://lin.ee/I7d4h77', reserveLabel: 'LINE登録して予約',
+      src: 'Y183MThhOTgyNGU4YzM2OGJlM2EwMDQxODA5ZDBiYjMwOTcxODRhY2MxYTI0NzNlMTdjMTg3MmJlMjA1MzVjMzRkQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20', color: '%238d6e63',
+      map: '', address: '', mapEmpty: '所在地・会員専用の予約案内は、LINE登録後に確認できます。',
+      plans: [], plansEmpty: 'LINE会員限定サロンは、LINE登録後に予約できます。'
+    },
+    {
+      short: '川崎店', name: 'Rainbow 川崎店', access: '川崎駅徒歩6分 / 20㎡ / 1時間990円〜',
+      reserve: 'https://upnow.jp/RentalSpaceRainbow/%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB%E3%82%B5%E3%83%AD%E3%83%B3rainbow-%E5%B7%9D%E5%B4%8E%E5%BA%97-standard-space', reserveLabel: '川崎店を予約',
+      src: 'c_cb762c09dfaf6aec29c486e756b11bbf916cb6beac982e7341998b185eb361ea%40group.calendar.google.com', color: '%234a6fa5',
+      map: 'https://www.google.com/maps?q=210-0023%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E5%B7%9D%E5%B4%8E%E5%B8%82%E5%B7%9D%E5%B4%8E%E5%8C%BA%E5%B0%8F%E5%B7%9D%E7%94%BA17-16&hl=ja&z=17&output=embed',
+      address: '〒210-0023 神奈川県川崎市川崎区小川町17-16',
+      plans: [{ name: '平日 5時～24時プラン', note: '1時間から / 今すぐ予約', price: '990', unit: '円（税込） ~ / 時間' }]
+    }
+  ];
+
+  var $ = function (k) { return document.querySelector('[data-bind="' + k + '"]'); };
+  var tabs = document.querySelectorAll('.tab');
+  var modeBtns = document.querySelectorAll('.seg button');
+  var current = 0, mode = 'WEEK';
+
+  function calUrl(s, m) { return CAL + '&mode=' + m + '&src=' + s.src + '&color=' + s.color; }
+
+  function render() {
+    var s = salons[current];
+    tabs.forEach(function (t, i) { t.setAttribute('aria-selected', String(i === current)); });
+    $('name').textContent = s.name;
+    $('name2').textContent = s.name;
+    $('access').textContent = s.access;
+    $('access2').textContent = s.access;
+    var r = $('reserve'); r.href = s.reserve; r.textContent = s.reserveLabel;
+
+    var plans = $('plans'); plans.innerHTML = '';
+    if (s.plans.length) {
+      s.plans.forEach(function (p) {
+        var el = document.createElement('div'); el.className = 'plan';
+        el.innerHTML = '<p class="plan__name"></p><p class="plan__note"></p><p class="plan__price"><b></b><small></small></p>';
+        el.querySelector('.plan__name').textContent = p.name;
+        el.querySelector('.plan__note').textContent = p.note;
+        el.querySelector('b').textContent = p.price;
+        el.querySelector('small').textContent = p.unit;
+        plans.appendChild(el);
+      });
+    } else {
+      var e = document.createElement('p'); e.className = 'plans__empty'; e.textContent = s.plansEmpty; plans.appendChild(e);
+    }
+
+    var url = calUrl(s, mode);
+    $('calendar').src = url;
+    $('url').value = url;
+    $('urlLabel').textContent = s.short + 'のカレンダーURL';
+    $('open').href = url.replace('showTitle=0', 'showTitle=1');
+
+    $('address').textContent = s.address;
+    if (s.map) {
+      $('mapWrap').hidden = false; $('mapEmpty').hidden = true;
+      if ($('map').getAttribute('src') !== s.map) $('map').src = s.map;
+    } else {
+      $('mapWrap').hidden = true; $('mapEmpty').hidden = false; $('mapEmpty').textContent = s.mapEmpty;
+    }
+  }
+
+  tabs.forEach(function (t) { t.addEventListener('click', function () { current = +t.dataset.i; render(); }); });
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      mode = b.dataset.mode;
+      modeBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      render();
+    });
+  });
+  document.querySelectorAll('[data-show-salon]').forEach(function (a) {
+    a.addEventListener('click', function () { current = +a.dataset.showSalon; render(); });
+  });
+  document.querySelector('[data-copy]').addEventListener('click', function (e) {
+    var btn = e.currentTarget, input = $('url');
+    var done = function () { btn.textContent = 'コピーしました'; setTimeout(function () { btn.textContent = 'URLをコピー'; }, 1800); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(input.value).then(done, function () { input.select(); document.execCommand('copy'); done(); }); }
+    else { input.select(); document.execCommand('copy'); done(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
