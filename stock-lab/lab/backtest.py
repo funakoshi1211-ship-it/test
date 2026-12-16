@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 PRICE_COLUMNS = ["open", "high", "low", "close", "volume"]
+OPTIONAL_COLUMNS = ["turnover", "mktcap"]  # 売買代金（円）、時価総額（百万円）。あれば読み込む
 DD_FRACTION = 0.10  # 最大DDの計算で、1回の取引に投じる資金の割合
 
 
@@ -47,7 +48,8 @@ def load_prices(directory: str) -> dict[str, pd.DataFrame]:
         if missing:
             raise ValueError(f"{name}: 列が足りません {missing}")
         df = df.sort_values("date").drop_duplicates("date").set_index("date")
-        prices[name[:-4]] = df[PRICE_COLUMNS].astype(float)
+        cols = PRICE_COLUMNS + [c for c in OPTIONAL_COLUMNS if c in df.columns]
+        prices[name[:-4]] = df[cols].astype(float)
     return prices
 
 

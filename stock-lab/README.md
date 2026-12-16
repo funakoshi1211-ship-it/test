@@ -59,17 +59,35 @@ stock-lab/
 
 ## 使い方
 
-### 1. 株価データを用意する
+### 1. 株価データを用意する（J-Quants）
 
-`data/prices/{銘柄コード}.csv` に日足を置きます（分割調整済みのもの）。
+JPX公式の J-Quants API（V2）から取得します。APIキーはチャットに貼らず、Claude Code の環境の
+「ネットワークシークレット」（ホスト `api.jquants.com`、ヘッダー `x-api-key`）に登録します。
+プロキシがキーを付けるので、コマンドには仮の値 `JQUANTS_API_KEY=proxy-injected` を渡します。
+
+```bash
+cd stock-lab
+export JQUANTS_API_KEY=proxy-injected
+python3 -m lab.jquants window                  # 無料プランで取れる期間
+python3 -m lab.jquants download bars           # 全銘柄の日足（日付ごと。途中で止まっても再開できる）
+python3 -m lab.jquants download summary        # 決算短信・業績修正の開示
+python3 -m lab.jquants build                   # data/prices/*.csv と data/events/earnings.csv を作る
+```
+
+- 無料プランは1分5回まで・約2年分（12週間遅れ）。2年分の取得に、株価・決算それぞれ約1時間40分かかる。
+- 日付ごとに全銘柄を取るので、上場廃止になった銘柄も含まれる（生存者バイアスを避ける）。
+- 株価は分割調整済み（配当は調整されない）。`turnover` は売買代金（円）、`mktcap` は時価総額（百万円）。
+  `mktcap` は2026-12-28以降のAPIでは提供されないため、それ以降に取り直すと空になる。
+- 無料プランでは TOPIX が取れない。相場全体の代わりには日経225連動ETF（1321）の株価を使う。
+- 決算の `disc_time` が15:30以降なら、株価が反応するのは翌営業日。
+- **J-Quants のデータは個人利用のみで再配布できない。`data/` は git に入れない（.gitignore 済み）。**
+
+自分でCSVを用意する場合は、`data/prices/{銘柄コード}.csv` に次の形式で置きます（分割調整済み）。
 
 ```
 date,open,high,low,close,volume
 2024-01-04,1386,1412,1292,1386,458900
 ```
-
-データの入手先は、JPX公式の J-Quants API（個人向けプランあり・要登録）か、証券会社のエクスポート機能が現実的です。
-J-Quants を使う場合は、APIキーをチャットに貼らず、Claude Code の環境の「ネットワークシークレット」として登録します。
 
 ### 2. 検証する
 

@@ -1,3 +1,6 @@
+# J-Quants のデータは個人利用のみ（再配布禁止）。公開リポジトリに上げない
+data/*
+!data/prices/
 data/prices/*
 !data/prices/.gitkeep
 __pycache__/
