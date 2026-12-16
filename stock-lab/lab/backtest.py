@@ -250,3 +250,69 @@ def split(trades: pd.DataFrame, split_date) -> tuple[pd.DataFrame, pd.DataFrame]
     """シグナル日で学習期間と検証期間に分ける。"""
     d = pd.Timestamp(split_date)
     return trades[trades["signal_date"] < d], trades[trades["signal_date"] >= d]
+
+
+def same_day_random(signals: pd.DataFrame, prices: dict[str, pd.DataFrame], rules: Rules,
+                    eligible: dict[str, pd.Series], per_signal: int = 30, seed: int = 0) -> pd.DataFrame:
+    """同じ日のランダム: シグナル1件ごとに、同じシグナル日に買う銘柄を per_signal 件ランダムに選び、同じ売り方で売る。
+
+    - 選ぶ元は「対象銘柄の判定日」に eligible が True の銘柄（シグナルの銘柄自身も含む。復元抽出）。
+      判定日は signals の universe_date 列（なければシグナル日 = date）。シグナルと同じ日で判定するため。
+    - 買うのはシグナルと同じく、シグナル日の翌営業日（その銘柄の次の足）の寄り付き。
+    - 戻り値の sig_id は signals の何行目のシグナルに対応するか（差の計算で日付をそろえるため）。
+    決算のように時期が集中するシグナルでは、期間全体から一様に選ぶランダムだと相場の時期の差を拾ってしまう。
+    """
+    rng = np.random.default_rng(seed)
+    udates = signals["universe_date"] if "universe_date" in signals else signals["date"]
+    udates = pd.to_datetime(udates)
+    need = set(udates)
+    by_date: dict[pd.Timestamp, list[str]] = {d: [] for d in need}
+    for code in sorted(eligible):
+        if code not in prices:
+            continue
+        m = eligible[code]
+        hit = m.index[m.to_numpy(dtype=bool)]
+        for d in hit.intersection(pd.DatetimeIndex(sorted(need))):
+            by_date[d].append(code)
+    rows = []
+    for k, (d, ud) in enumerate(zip(pd.to_datetime(signals["date"]), udates)):
+        pool = by_date.get(ud, [])
+        if not pool:
+            continue
+        for code in rng.choice(pool, size=per_signal, replace=True):
+            rows.append((str(code), d, k))
+    picks = pd.DataFrame(rows, columns=["code", "date", "sig_id"])
+    out = []
+    for code, d, k in picks.itertuples(index=False):
+        t = simulate_trade(prices[code], d, rules)
+        if t is not None:
+            t["code"] = code
+            t["sig_id"] = k
+            out.append(t)
+    cols = ["code", "signal_date", "entry_date", "entry_price", "exit_date", "hold_days",
+            "ret", "exit_reason", "mae", "mfe", "open", "sig_id"]
+    return pd.DataFrame(out, columns=cols)
+
+
+def cluster_diff_ci(a: pd.DataFrame, b: pd.DataFrame, freq: str = "W", n_boot: int = 2000,
+                    seed: int = 0) -> tuple[float, float, float]:
+    """期待値の差（a の平均 - b の平均）と、その95%信頼区間。
+
+    シグナル日の週（freq）ごとにまとめ、週を復元抽出して、選ばれた週に入る a と b の取引で差を計算する
+    （a と b を同じ週の組で抜き出すので、同じ日のランダムとの比較で相場の時期がそろう）。
+    """
+    if len(a) == 0 or len(b) == 0:
+        return float("nan"), float("nan"), float("nan")
+    ka, kb = a["signal_date"].dt.to_period(freq), b["signal_date"].dt.to_period(freq)
+    keys = sorted(set(ka) | set(kb))
+    sa = a.groupby(ka)["ret"].sum().reindex(keys, fill_value=0.0).to_numpy()
+    na = a.groupby(ka)["ret"].count().reindex(keys, fill_value=0).to_numpy()
+    sb = b.groupby(kb)["ret"].sum().reindex(keys, fill_value=0.0).to_numpy()
+    nb = b.groupby(kb)["ret"].count().reindex(keys, fill_value=0).to_numpy()
+    rng = np.random.default_rng(seed)
+    pick = rng.integers(len(keys), size=(n_boot, len(keys)))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        d = sa[pick].sum(1) / na[pick].sum(1) - sb[pick].sum(1) / nb[pick].sum(1)
+    d = d[np.isfinite(d)]
+    lo, hi = np.percentile(d, [2.5, 97.5])
+    return float(a["ret"].mean() - b["ret"].mean()), float(lo), float(hi)

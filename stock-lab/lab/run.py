@@ -19,7 +19,9 @@ import os
 
 import numpy as np
 
-from lab.backtest import cluster_ci, load_prices, metrics, random_baseline, run_backtest, split
+from lab.backtest import (cluster_ci, cluster_diff_ci, load_prices, metrics, random_baseline, run_backtest,
+                          same_day_random, split)
+from lab.events import DATA_END, truncate_prices
 
 ORDER = ["件数", "勝率", "平均利益", "平均損失", "損益比", "期待値", "期待値95%下限", "期待値95%上限",
          "PF", "最大連敗", "最大DD", "平均保有日数", "保有中"]
@@ -98,6 +100,10 @@ def main() -> None:
     ap.add_argument("--data", default="data/prices", help="株価CSVのフォルダ（data を渡すと data/prices を使う）")
     ap.add_argument("--split", required=True, help="学習期間と検証期間の境目（YYYY-MM-DD）")
     ap.add_argument("--random-n", type=int, default=2000)
+    ap.add_argument("--same-day-n", type=int, default=30,
+                    help="同じ日のランダム: シグナル1件あたりの件数（仮説ファイルに universe がある場合だけ）")
+    ap.add_argument("--end", default=str(DATA_END.date()),
+                    help="この日より後の株価は使わない（既定は研究ルールの最終日。none で無効）")
     ap.add_argument("--trades-out", help="全取引をCSVで保存するパス（比較対象・ランダムも group 列つきで保存）")
     args = ap.parse_args()
 
@@ -106,8 +112,12 @@ def main() -> None:
         data_dir = os.path.join(data_dir, "prices")
     strat = load_strategy(args.strategy)
     prices = load_prices(data_dir)
+    if args.end and args.end.lower() != "none":
+        prices = truncate_prices(prices, args.end)
     sig = strat.signals(prices)
     sig = sig.assign(code=sig["code"].astype(str), date=pd.to_datetime(sig["date"]))
+    if "universe_date" in sig:
+        sig["universe_date"] = pd.to_datetime(sig["universe_date"])
     trades = run_backtest(sig, prices, strat.RULES)
     is_t, oos_t = split(trades, args.split)
     eligible = strat.universe(prices) if hasattr(strat, "universe") else None
@@ -131,6 +141,19 @@ def main() -> None:
         *[x * 100 for x in diff_ci(oos_t, rand)]))
 
     saved = [trades.assign(group="main"), rand.assign(group="random_oos"), rand_all.assign(group="random_all")]
+    if eligible is not None and len(sig):
+        sd = same_day_random(sig, prices, strat.RULES, eligible, per_signal=args.same_day_n, seed=3)
+        sd_is, sd_oos = split(sd, args.split)
+        saved.append(sd.assign(group="random_same_day"))
+        udate = "対象銘柄の判定日 = " + ("シグナルの universe_date 列" if "universe_date" in sig else "シグナル日")
+        print()
+        print(f"## 同じ日のランダム（シグナル1件につき{args.same_day_n}件、同じ対象銘柄の条件、同じ売り方。{udate}）")
+        print(table({"学習期間": metrics(sd_is), "検証期間": metrics(sd_oos), "合計": metrics(sd)}))
+        for pname, a, b in [("学習期間", is_t, sd_is), ("検証期間", oos_t, sd_oos), ("合計", trades, sd)]:
+            print(f"- 主結果 - 同じ日のランダム（{pname}）: " +
+                  "{:+.2f}%（95%CI 週ごとにまとめたブートストラップ {:+.2f}% 〜 {:+.2f}%）".format(
+                      *[x * 100 for x in cluster_diff_ci(a, b)]) +
+                  " / 1件ずつ {:+.2f}% 〜 {:+.2f}%".format(*[x * 100 for x in diff_ci(a, b)[1:]]))
     comps = getattr(strat, "COMPARISONS", {})
     for name, fn in comps.items():
         cs = fn(prices)
@@ -154,6 +177,9 @@ def main() -> None:
         print()
         print("## 決済理由の内訳（主結果）")
         print(trades["exit_reason"].value_counts().to_string())
+        per0 = pd.Series(np.where(trades["signal_date"] < pd.Timestamp(args.split), "学習", "検証"),
+                         index=trades.index, name="期間")
+        print(breakdown(trades, [per0, trades["exit_reason"].rename("決済理由")]))
         print()
         print("## 年別（主結果）")
         print(breakdown(trades, trades["signal_date"].dt.year.rename("年")))

@@ -142,6 +142,7 @@ def gap_events(prices: dict[str, pd.DataFrame]) -> pd.DataFrame:
         contiguous = len(expected) == CONFIRM + 2 and (expected == idx[pos - 1: pos + CONFIRM + 1]).all()
         rows.append({
             "code": code, "disc_date": disc_date, "timing": timing, "gap_date": idx[pos],
+            "universe_date": idx[pos - 1],
             "gap": gap, "held": held, "break_date": break_date,
             "signal_date": idx[pos + CONFIRM], "contiguous": contiguous,
         })
@@ -155,8 +156,9 @@ MAIN_TIMINGS = ("引け後", "寄り前", "非営業日")
 
 
 def _sig(df: pd.DataFrame, col: str = "signal_date") -> pd.DataFrame:
-    out = df[["code", col]].rename(columns={col: "date"})
-    return out.drop_duplicates().reset_index(drop=True)
+    """universe_date = 対象銘柄の判定日（反応日の前営業日）。同じ日のランダムも、この日で対象銘柄を判定する。"""
+    out = df[["code", col, "universe_date"]].rename(columns={col: "date"})
+    return out.drop_duplicates(["code", "date"]).reset_index(drop=True)
 
 
 def signals(prices: dict[str, pd.DataFrame]) -> pd.DataFrame:

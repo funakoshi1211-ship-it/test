@@ -169,6 +169,135 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("検証期間", out.stdout)
             self.assertIn("ランダム", out.stdout)
 
+    def test_cli_same_day_random_when_universe_defined(self):
+        prices = self.make_prices()
+        strat = """
+import pandas as pd
+from lab.backtest import Rules
+RULES = Rules()
+def signals(prices):
+    rows = [(c, df.index[i], df.index[i - 1]) for c, df in prices.items() for i in range(30, 380, 25)]
+    return pd.DataFrame(rows, columns=["code", "date", "universe_date"])
+def universe(prices):
+    return {c: pd.Series(True, index=df.index) for c, df in prices.items()}
+"""
+        with tempfile.TemporaryDirectory() as d:
+            for code, df in prices.items():
+                df.rename_axis("date").reset_index().to_csv(os.path.join(d, f"{code}.csv"), index=False)
+            sp = os.path.join(d, "strat.py")
+            with open(sp, "w") as f:
+                f.write(strat)
+            out_csv = os.path.join(d, "trades.csv")
+            out = subprocess.run([sys.executable, "-m", "lab.run", sp, "--data", d, "--split", "2025-01-01",
+                                  "--random-n", "50", "--same-day-n", "4", "--trades-out", out_csv],
+                                 cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertIn("同じ日のランダム", out.stdout)
+            t = pd.read_csv(out_csv, parse_dates=["signal_date"])
+            main = t[t["group"] == "main"]
+            sd = t[t["group"] == "random_same_day"]
+            self.assertEqual(len(sd), 4 * len(main))
+            self.assertEqual(set(sd["signal_date"]), set(main["signal_date"]))
+
+
+class SameDayRandomTest(unittest.TestCase):
+    def make_prices(self):
+        return EndToEndTest().make_prices()
+
+    def test_picks_only_same_day_and_eligible(self):
+        from lab.backtest import same_day_random
+        prices = self.make_prices()
+        codes = list(prices)
+        idx = prices[codes[0]].index
+        d1, d2 = idx[50], idx[200]
+        # d1 では codes[1] だけ、d2 では codes[2] だけが対象銘柄
+        eligible = {c: pd.Series(False, index=prices[c].index) for c in codes}
+        eligible[codes[1]][d1] = True
+        eligible[codes[2]][d2] = True
+        sig = pd.DataFrame({"code": [codes[0], codes[0]], "date": [d1, d2]})
+        r = same_day_random(sig, prices, Rules(), eligible, per_signal=7, seed=0)
+        self.assertEqual(len(r), 14)
+        self.assertTrue((r.loc[r["sig_id"] == 0, "code"] == codes[1]).all())
+        self.assertTrue((r.loc[r["sig_id"] == 1, "code"] == codes[2]).all())
+        self.assertTrue((r.loc[r["sig_id"] == 0, "signal_date"] == d1).all())
+        self.assertTrue((r.loc[r["sig_id"] == 1, "entry_date"] == idx[201]).all())
+
+    def test_universe_date_is_used_for_eligibility(self):
+        from lab.backtest import same_day_random
+        prices = self.make_prices()
+        codes = list(prices)
+        idx = prices[codes[0]].index
+        ud, d = idx[100], idx[103]
+        eligible = {c: pd.Series(False, index=prices[c].index) for c in codes}
+        eligible[codes[1]][ud] = True   # 判定日に対象
+        eligible[codes[2]][d] = True    # シグナル日に対象（判定日ではない）
+        sig = pd.DataFrame({"code": [codes[0]], "date": [d], "universe_date": [ud]})
+        r = same_day_random(sig, prices, Rules(), eligible, per_signal=20, seed=1)
+        self.assertEqual(set(r["code"]), {codes[1]})
+        self.assertTrue((r["signal_date"] == d).all())
+        self.assertTrue((r["entry_date"] == idx[104]).all())
+
+    def test_no_eligible_stock_gives_no_random_trade(self):
+        from lab.backtest import same_day_random
+        prices = self.make_prices()
+        eligible = {c: pd.Series(False, index=df.index) for c, df in prices.items()}
+        sig = pd.DataFrame({"code": ["1001"], "date": [prices["1001"].index[10]]})
+        r = same_day_random(sig, prices, Rules(), eligible, per_signal=5)
+        self.assertEqual(len(r), 0)
+
+    def test_same_seed_same_result(self):
+        from lab.backtest import same_day_random
+        prices = self.make_prices()
+        eligible = {c: pd.Series(True, index=df.index) for c, df in prices.items()}
+        sig = pd.DataFrame({"code": ["1001"] * 3, "date": prices["1001"].index[[10, 20, 30]]})
+        a = same_day_random(sig, prices, Rules(), eligible, per_signal=10, seed=5)
+        b = same_day_random(sig, prices, Rules(), eligible, per_signal=10, seed=5)
+        pd.testing.assert_frame_equal(a, b)
+
+    def test_cluster_diff_ci(self):
+        from lab.backtest import cluster_diff_ci
+        d = pd.bdate_range("2025-01-06", periods=60)
+        a = pd.DataFrame({"signal_date": d, "ret": np.linspace(-0.05, 0.10, 60)})
+        b = a.assign(ret=a["ret"] - 0.01)
+        diff, lo, hi = cluster_diff_ci(a, b)
+        self.assertAlmostEqual(diff, 0.01)
+        # 同じ週の組で抜き出すので、どの抽出でも差はちょうど 0.01
+        self.assertAlmostEqual(lo, 0.01)
+        self.assertAlmostEqual(hi, 0.01)
+        c = pd.DataFrame({"signal_date": d, "ret": np.random.default_rng(0).normal(0, 0.05, 60)})
+        diff, lo, hi = cluster_diff_ci(a, c)
+        self.assertLessEqual(lo, diff)
+        self.assertGreaterEqual(hi, diff)
+
+
+class EventsTest(unittest.TestCase):
+    def test_reaction_day_rules(self):
+        from lab.events import reaction_pos, timing_of
+        idx = pd.DatetimeIndex(["2024-10-31", "2024-11-01", "2024-11-05", "2024-11-06"])
+        cal = set(idx)
+        # 2024-11-01（延長前）15:00 は引け後 → 翌営業日
+        t = timing_of(pd.Timestamp("2024-11-01"), "15:00:00", cal)
+        self.assertEqual(t, "引け後")
+        self.assertEqual(idx[reaction_pos(idx, pd.Timestamp("2024-11-01"), t)], pd.Timestamp("2024-11-05"))
+        # 2024-11-05（延長後）15:00 は取引時間中 → 当日
+        t = timing_of(pd.Timestamp("2024-11-05"), "15:00:00", cal)
+        self.assertEqual(t, "取引時間中")
+        self.assertEqual(idx[reaction_pos(idx, pd.Timestamp("2024-11-05"), t)], pd.Timestamp("2024-11-05"))
+        # 寄り前は当日、非営業日は次の足
+        t = timing_of(pd.Timestamp("2024-11-06"), "08:00:00", cal)
+        self.assertEqual(t, "寄り前")
+        self.assertEqual(idx[reaction_pos(idx, pd.Timestamp("2024-11-06"), t)], pd.Timestamp("2024-11-06"))
+        t = timing_of(pd.Timestamp("2024-11-03"), "15:30:00", cal)
+        self.assertEqual(t, "非営業日")
+        self.assertEqual(idx[reaction_pos(idx, pd.Timestamp("2024-11-03"), t)], pd.Timestamp("2024-11-05"))
+
+    def test_truncate_prices_drops_future(self):
+        from lab.events import truncate_prices
+        df = frame([(1, 1, 1, 1)] * 5, start="2026-09-16")
+        out = truncate_prices({"a": df, "b": df[df.index > "2026-09-20"]}, "2026-09-18")
+        self.assertEqual(list(out), ["a"])
+        self.assertEqual(out["a"].index.max(), pd.Timestamp("2026-09-18"))
+
 
 if __name__ == "__main__":
     unittest.main()
