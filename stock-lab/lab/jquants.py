@@ -178,6 +178,9 @@ EARNINGS_COLUMNS = {
     "CurPerType": "period", "CurFYEn": "fy_end",
     "Sales": "sales", "OP": "op", "OdP": "odp", "NP": "np",
     "FSales": "f_sales", "FOP": "f_op", "FOdP": "f_odp", "FNP": "f_np", "FDivAnn": "f_div",
+    # 通期決算短信では今期の予想（F*）が空で、来期の予想は NxF* に入る。上方修正の「前回予想」を取るのに必要
+    "NxtFYEn": "nx_fy_end", "NxFSales": "nx_f_sales", "NxFOP": "nx_f_op", "NxFOdP": "nx_f_odp",
+    "NxFNp": "nx_f_np", "DiscNo": "disc_no",
 }
 
 
