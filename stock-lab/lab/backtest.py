@@ -153,9 +153,30 @@ def run_backtest(signals: pd.DataFrame, prices: dict[str, pd.DataFrame], rules: 
 
 
 def random_baseline(prices: dict[str, pd.DataFrame], n: int, rules: Rules,
-                    start=None, end=None, seed: int = 0) -> pd.DataFrame:
-    """同じ売り方で、ランダムな銘柄・日付に買った場合。買い方に意味があるかの比較用。"""
+                    start=None, end=None, seed: int = 0,
+                    eligible: dict[str, pd.Series] | None = None) -> pd.DataFrame:
+    """同じ売り方で、ランダムな銘柄・日付に買った場合。買い方に意味があるかの比較用。
+
+    eligible（銘柄 → 日付ごとの True/False）を渡すと、その日に対象銘柄の条件を満たす
+    （銘柄, シグナル日）の組の中から一様に選ぶ（仮説と同じ対象銘柄で比べるため）。
+    """
     rng = np.random.default_rng(seed)
+    if eligible is not None:
+        pairs = []
+        for code, mask in eligible.items():
+            if code not in prices:
+                continue
+            idx = prices[code].index[:-1]  # 最終日のシグナルは翌日に買えない
+            m = mask.reindex(idx).fillna(False).to_numpy(dtype=bool).copy()
+            if start is not None:
+                m &= idx >= pd.Timestamp(start)
+            if end is not None:
+                m &= idx < pd.Timestamp(end)
+            pairs += [(code, d) for d in idx[m]]
+        if not pairs:
+            return run_backtest(pd.DataFrame(columns=["code", "date"]), prices, rules)
+        pick = rng.integers(len(pairs), size=n)
+        return run_backtest(pd.DataFrame([pairs[i] for i in pick], columns=["code", "date"]), prices, rules)
     codes = list(prices)
     rows = []
     for _ in range(n):
@@ -204,6 +225,25 @@ def metrics(trades: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> dict:
         "平均保有日数": float(trades["hold_days"].mean()),
         "保有中": int(trades["open"].sum()),
     }
+
+
+def cluster_ci(trades: pd.DataFrame, freq: str = "W", n_boot: int = 2000, seed: int = 0) -> tuple[float, float]:
+    """期待値の95%信頼区間（シグナル日の週ごとにまとめて復元抽出するブートストラップ）。
+
+    決算シグナルは同じ時期に集中し、同じ週の取引は相場全体の動きを共有する。1件ずつ独立とみなす
+    通常のブートストラップより区間が広くなる（＝より正直）ことが多い。
+    """
+    if len(trades) == 0:
+        return float("nan"), float("nan")
+    key = trades["signal_date"].dt.to_period(freq)
+    groups = [g.to_numpy() for _, g in trades.groupby(key)["ret"]]
+    sums = np.array([g.sum() for g in groups])
+    cnts = np.array([len(g) for g in groups])
+    rng = np.random.default_rng(seed)
+    pick = rng.integers(len(groups), size=(n_boot, len(groups)))
+    boot = sums[pick].sum(axis=1) / cnts[pick].sum(axis=1)
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    return float(lo), float(hi)
 
 
 def split(trades: pd.DataFrame, split_date) -> tuple[pd.DataFrame, pd.DataFrame]:

@@ -135,6 +135,28 @@ class EndToEndTest(unittest.TestCase):
         rand = random_baseline(prices, 50, Rules(), seed=3)
         self.assertGreater(len(rand), 40)
 
+    def test_random_baseline_respects_eligible(self):
+        prices = self.make_prices()
+        codes = list(prices)
+        allowed = codes[0]
+        idx = prices[allowed].index
+        eligible = {c: pd.Series(c == allowed, index=prices[c].index) for c in codes}
+        eligible[allowed] = pd.Series(idx >= idx[300], index=idx)
+        rand = random_baseline(prices, 30, Rules(), seed=1, eligible=eligible)
+        self.assertEqual(len(rand), 30)
+        self.assertTrue((rand["code"] == allowed).all())
+        self.assertTrue((rand["signal_date"] >= idx[300]).all())
+
+    def test_cluster_ci_contains_mean(self):
+        from lab.backtest import cluster_ci
+        prices = self.make_prices()
+        sig = pd.DataFrame([(c, prices[c].index[i]) for c in prices for i in range(10, 390, 7)],
+                           columns=["code", "date"])
+        trades = run_backtest(sig, prices, Rules())
+        lo, hi = cluster_ci(trades)
+        self.assertLessEqual(lo, trades["ret"].mean())
+        self.assertGreaterEqual(hi, trades["ret"].mean())
+
     def test_cli_runs_on_csv_files(self):
         prices = self.make_prices()
         with tempfile.TemporaryDirectory() as d:
